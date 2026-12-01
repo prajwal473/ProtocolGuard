@@ -1,5 +1,9 @@
 __pycache__/
+<<<<<<< HEAD
 *.pyc
 .venv/
 venv/
 .DS_Store
+=======
+*.py[cod]
+>>>>>>> 6a82390f2c4317975671023d97b35f9a133a57a1

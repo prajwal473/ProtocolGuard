@@ -1,4 +1,7 @@
+ 
 streamlit>=1.40
 networkx>=3.0
 matplotlib>=3.7
 pandas>=2.0
+flask>=3.0
+pytest>=8.0
