@@ -1,0 +1,594 @@
+{
+  "status": "FAIL",
+  "status_reason": "2 deadlock state(s) reachable from the initial state",
+  "generated_at": "2026-12-01T08:53:08",
+  "config": {
+    "num_senders": 2,
+    "num_receivers": 2,
+    "require_auth": true,
+    "require_ack": true,
+    "timeout_seconds": 5.0,
+    "max_retransmissions": 2
+  },
+  "summary": {
+    "total_states": 17,
+    "reachable_states": 14,
+    "unreachable_states": 3,
+    "deadlocks": 2,
+    "invalid_sequences": 6,
+    "total_transitions": 19,
+    "timeout_events": 0,
+    "retransmission_events": 0,
+    "duration_ms": 30.4
+  },
+  "states": [
+    {
+      "id": "IDLE",
+      "label": "IDLE",
+      "type": "initial",
+      "description": "Session not started"
+    },
+    {
+      "id": "AUTH_REQUESTED",
+      "label": "AUTH_REQUESTED",
+      "type": "intermediate",
+      "description": "Credentials sent, awaiting verdict"
+    },
+    {
+      "id": "AUTHENTICATED",
+      "label": "AUTHENTICATED",
+      "type": "intermediate",
+      "description": "Peer authenticated"
+    },
+    {
+      "id": "AUTH_REJECTED",
+      "label": "AUTH_REJECTED",
+      "type": "final",
+      "description": "Authentication refused; session closed"
+    },
+    {
+      "id": "MSG_SENT",
+      "label": "MSG_SENT",
+      "type": "intermediate",
+      "description": "Payload transmitted"
+    },
+    {
+      "id": "ACK_RECEIVED",
+      "label": "ACK_RECEIVED",
+      "type": "intermediate",
+      "description": "Receiver acknowledged payload"
+    },
+    {
+      "id": "COMPLETED",
+      "label": "COMPLETED",
+      "type": "final",
+      "description": "Session finished successfully"
+    },
+    {
+      "id": "TIMEOUT_1",
+      "label": "TIMEOUT_1",
+      "type": "intermediate",
+      "description": "No ACK within 5s (attempt 1)"
+    },
+    {
+      "id": "RETRANSMIT_1",
+      "label": "RETRANSMIT_1",
+      "type": "intermediate",
+      "description": "Payload resent (1/2)"
+    },
+    {
+      "id": "TIMEOUT_2",
+      "label": "TIMEOUT_2",
+      "type": "intermediate",
+      "description": "No ACK within 5s (attempt 2)"
+    },
+    {
+      "id": "RETRANSMIT_2",
+      "label": "RETRANSMIT_2",
+      "type": "intermediate",
+      "description": "Payload resent (2/2)"
+    },
+    {
+      "id": "ABORTED",
+      "label": "ABORTED",
+      "type": "final",
+      "description": "Retry budget exhausted; session aborted"
+    },
+    {
+      "id": "LOCK_WAIT_A",
+      "label": "LOCK_WAIT_A",
+      "type": "deadlock",
+      "description": "Sender-1 holds Receiver-1, waits for Receiver-2"
+    },
+    {
+      "id": "LOCK_WAIT_B",
+      "label": "LOCK_WAIT_B",
+      "type": "deadlock",
+      "description": "Sender-2 holds Receiver-2, waits for Receiver-1"
+    },
+    {
+      "id": "ORPHAN_AUTH_OK",
+      "label": "ORPHAN_AUTH_OK",
+      "type": "intermediate",
+      "description": "Auth success with no matching request"
+    },
+    {
+      "id": "DUPLICATE_ACK",
+      "label": "DUPLICATE_ACK",
+      "type": "intermediate",
+      "description": "Second ACK for an already acknowledged message"
+    },
+    {
+      "id": "STALE_RETRANSMIT",
+      "label": "STALE_RETRANSMIT",
+      "type": "intermediate",
+      "description": "Retransmission to a receiver that already ACKed"
+    }
+  ],
+  "transitions": [
+    {
+      "source": "IDLE",
+      "target": "AUTH_REQUESTED",
+      "event": "send_auth_req",
+      "kind": "normal"
+    },
+    {
+      "source": "AUTH_REQUESTED",
+      "target": "AUTHENTICATED",
+      "event": "auth_ok",
+      "kind": "normal"
+    },
+    {
+      "source": "AUTH_REQUESTED",
+      "target": "AUTH_REJECTED",
+      "event": "auth_fail",
+      "kind": "normal"
+    },
+    {
+      "source": "AUTHENTICATED",
+      "target": "MSG_SENT",
+      "event": "send_msg",
+      "kind": "normal"
+    },
+    {
+      "source": "MSG_SENT",
+      "target": "ACK_RECEIVED",
+      "event": "recv_ack",
+      "kind": "normal"
+    },
+    {
+      "source": "ACK_RECEIVED",
+      "target": "COMPLETED",
+      "event": "finish",
+      "kind": "normal"
+    },
+    {
+      "source": "MSG_SENT",
+      "target": "TIMEOUT_1",
+      "event": "timeout",
+      "kind": "timeout"
+    },
+    {
+      "source": "TIMEOUT_1",
+      "target": "RETRANSMIT_1",
+      "event": "retransmit",
+      "kind": "retransmit"
+    },
+    {
+      "source": "RETRANSMIT_1",
+      "target": "ACK_RECEIVED",
+      "event": "recv_ack",
+      "kind": "normal"
+    },
+    {
+      "source": "RETRANSMIT_1",
+      "target": "TIMEOUT_2",
+      "event": "timeout",
+      "kind": "timeout"
+    },
+    {
+      "source": "TIMEOUT_2",
+      "target": "RETRANSMIT_2",
+      "event": "retransmit",
+      "kind": "retransmit"
+    },
+    {
+      "source": "RETRANSMIT_2",
+      "target": "ACK_RECEIVED",
+      "event": "recv_ack",
+      "kind": "normal"
+    },
+    {
+      "source": "TIMEOUT_2",
+      "target": "ABORTED",
+      "event": "retries_exhausted",
+      "kind": "normal"
+    },
+    {
+      "source": "AUTH_REQUESTED",
+      "target": "LOCK_WAIT_A",
+      "event": "contend",
+      "kind": "normal"
+    },
+    {
+      "source": "LOCK_WAIT_A",
+      "target": "LOCK_WAIT_B",
+      "event": "wait_peer",
+      "kind": "normal"
+    },
+    {
+      "source": "LOCK_WAIT_B",
+      "target": "LOCK_WAIT_A",
+      "event": "wait_peer",
+      "kind": "normal"
+    },
+    {
+      "source": "ORPHAN_AUTH_OK",
+      "target": "AUTHENTICATED",
+      "event": "auth_ok",
+      "kind": "normal"
+    },
+    {
+      "source": "DUPLICATE_ACK",
+      "target": "ACK_RECEIVED",
+      "event": "dup_ack",
+      "kind": "normal"
+    },
+    {
+      "source": "STALE_RETRANSMIT",
+      "target": "MSG_SENT",
+      "event": "retransmit",
+      "kind": "retransmit"
+    }
+  ],
+  "reachability": [
+    {
+      "state": "IDLE",
+      "reachable": true,
+      "depth": 0,
+      "shortest_path": [
+        "IDLE"
+      ]
+    },
+    {
+      "state": "AUTH_REQUESTED",
+      "reachable": true,
+      "depth": 1,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED"
+      ]
+    },
+    {
+      "state": "AUTHENTICATED",
+      "reachable": true,
+      "depth": 2,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "AUTHENTICATED"
+      ]
+    },
+    {
+      "state": "AUTH_REJECTED",
+      "reachable": true,
+      "depth": 2,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "AUTH_REJECTED"
+      ]
+    },
+    {
+      "state": "MSG_SENT",
+      "reachable": true,
+      "depth": 3,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "AUTHENTICATED",
+        "MSG_SENT"
+      ]
+    },
+    {
+      "state": "ACK_RECEIVED",
+      "reachable": true,
+      "depth": 4,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "AUTHENTICATED",
+        "MSG_SENT",
+        "ACK_RECEIVED"
+      ]
+    },
+    {
+      "state": "COMPLETED",
+      "reachable": true,
+      "depth": 5,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "AUTHENTICATED",
+        "MSG_SENT",
+        "ACK_RECEIVED",
+        "COMPLETED"
+      ]
+    },
+    {
+      "state": "TIMEOUT_1",
+      "reachable": true,
+      "depth": 4,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "AUTHENTICATED",
+        "MSG_SENT",
+        "TIMEOUT_1"
+      ]
+    },
+    {
+      "state": "RETRANSMIT_1",
+      "reachable": true,
+      "depth": 5,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "AUTHENTICATED",
+        "MSG_SENT",
+        "TIMEOUT_1",
+        "RETRANSMIT_1"
+      ]
+    },
+    {
+      "state": "TIMEOUT_2",
+      "reachable": true,
+      "depth": 6,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "AUTHENTICATED",
+        "MSG_SENT",
+        "TIMEOUT_1",
+        "RETRANSMIT_1",
+        "TIMEOUT_2"
+      ]
+    },
+    {
+      "state": "RETRANSMIT_2",
+      "reachable": true,
+      "depth": 7,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "AUTHENTICATED",
+        "MSG_SENT",
+        "TIMEOUT_1",
+        "RETRANSMIT_1",
+        "TIMEOUT_2",
+        "RETRANSMIT_2"
+      ]
+    },
+    {
+      "state": "ABORTED",
+      "reachable": true,
+      "depth": 7,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "AUTHENTICATED",
+        "MSG_SENT",
+        "TIMEOUT_1",
+        "RETRANSMIT_1",
+        "TIMEOUT_2",
+        "ABORTED"
+      ]
+    },
+    {
+      "state": "LOCK_WAIT_A",
+      "reachable": true,
+      "depth": 2,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "LOCK_WAIT_A"
+      ]
+    },
+    {
+      "state": "LOCK_WAIT_B",
+      "reachable": true,
+      "depth": 3,
+      "shortest_path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "LOCK_WAIT_A",
+        "LOCK_WAIT_B"
+      ]
+    },
+    {
+      "state": "ORPHAN_AUTH_OK",
+      "reachable": false,
+      "depth": null,
+      "shortest_path": null
+    },
+    {
+      "state": "DUPLICATE_ACK",
+      "reachable": false,
+      "depth": null,
+      "shortest_path": null
+    },
+    {
+      "state": "STALE_RETRANSMIT",
+      "reachable": false,
+      "depth": null,
+      "shortest_path": null
+    }
+  ],
+  "deadlocks": [
+    {
+      "state": "LOCK_WAIT_A",
+      "type": "circular_wait",
+      "description": "Two senders each hold one receiver and wait for the other's receiver. The cycle LOCK_WAIT_A <-> LOCK_WAIT_B has no exit.",
+      "path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "LOCK_WAIT_A"
+      ],
+      "involved": [
+        "Sender-1",
+        "Sender-2",
+        "Receiver-1",
+        "Receiver-2"
+      ]
+    },
+    {
+      "state": "LOCK_WAIT_B",
+      "type": "circular_wait",
+      "description": "Two senders each hold one receiver and wait for the other's receiver. The cycle LOCK_WAIT_A <-> LOCK_WAIT_B has no exit.",
+      "path": [
+        "IDLE",
+        "AUTH_REQUESTED",
+        "LOCK_WAIT_A",
+        "LOCK_WAIT_B"
+      ],
+      "involved": [
+        "Sender-1",
+        "Sender-2",
+        "Receiver-1",
+        "Receiver-2"
+      ]
+    }
+  ],
+  "invalid_transitions": [
+    {
+      "state": "IDLE",
+      "event": "send_msg",
+      "reason": "Message sent before authentication",
+      "severity": "error",
+      "sequence": [
+        "send_msg"
+      ]
+    },
+    {
+      "state": "AUTHENTICATED",
+      "event": "send_auth_req",
+      "reason": "Duplicate authentication request",
+      "severity": "warning",
+      "sequence": [
+        "send_auth_req",
+        "auth_ok",
+        "send_auth_req"
+      ]
+    },
+    {
+      "state": "AUTHENTICATED",
+      "event": "recv_ack",
+      "reason": "ACK received before any message was sent",
+      "severity": "error",
+      "sequence": [
+        "send_auth_req",
+        "auth_ok",
+        "recv_ack"
+      ]
+    },
+    {
+      "state": "ACK_RECEIVED",
+      "event": "timeout",
+      "reason": "Timer fired after the ACK was already processed",
+      "severity": "warning",
+      "sequence": [
+        "send_auth_req",
+        "auth_ok",
+        "send_msg",
+        "recv_ack",
+        "timeout"
+      ]
+    },
+    {
+      "state": "ABORTED",
+      "event": "retransmit",
+      "reason": "Retransmission attempted after abort",
+      "severity": "error",
+      "sequence": [
+        "...",
+        "retries_exhausted",
+        "retransmit"
+      ]
+    },
+    {
+      "state": "COMPLETED",
+      "event": "send_msg",
+      "reason": "Transmission after session completion",
+      "severity": "warning",
+      "sequence": [
+        "...",
+        "finish",
+        "send_msg"
+      ]
+    }
+  ],
+  "timeout_events": [],
+  "retransmission_events": [],
+  "simulation_trace": [
+    {
+      "step": 1,
+      "timestamp": "2026-12-01T08:53:08.000",
+      "sender": "Sender-1",
+      "receiver": "Receiver-1",
+      "stage": "auth_request",
+      "event": "Authentication request",
+      "from_state": "IDLE",
+      "to_state": "AUTH_REQUESTED",
+      "detail": "Credentials presented to Receiver-1",
+      "level": "info"
+    },
+    {
+      "step": 2,
+      "timestamp": "2026-12-01T08:53:08.045",
+      "sender": "Sender-1",
+      "receiver": "Receiver-1",
+      "stage": "deadlock",
+      "event": "Lock contention",
+      "from_state": "AUTH_REQUESTED",
+      "to_state": "LOCK_WAIT_A",
+      "detail": "Holding Receiver-1, waiting for Receiver-2",
+      "level": "warning"
+    },
+    {
+      "step": 3,
+      "timestamp": "2026-12-01T08:53:08.120",
+      "sender": "Sender-2",
+      "receiver": "Receiver-2",
+      "stage": "auth_request",
+      "event": "Authentication request",
+      "from_state": "IDLE",
+      "to_state": "AUTH_REQUESTED",
+      "detail": "Credentials presented to Receiver-2",
+      "level": "info"
+    },
+    {
+      "step": 4,
+      "timestamp": "2026-12-01T08:53:08.165",
+      "sender": "Sender-2",
+      "receiver": "Receiver-2",
+      "stage": "deadlock",
+      "event": "Lock contention",
+      "from_state": "AUTH_REQUESTED",
+      "to_state": "LOCK_WAIT_B",
+      "detail": "Holding Receiver-2, waiting for Receiver-1",
+      "level": "warning"
+    },
+    {
+      "step": 5,
+      "timestamp": "2026-12-01T08:53:08.215",
+      "sender": "System",
+      "receiver": "-",
+      "stage": "deadlock",
+      "event": "Deadlock",
+      "from_state": "LOCK_WAIT_A",
+      "to_state": "LOCK_WAIT_B",
+      "detail": "Circular wait: Sender-1 holds Receiver-1 and wants Receiver-2; Sender-2 holds Receiver-2 and wants Receiver-1",
+      "level": "error"
+    }
+  ]
+}

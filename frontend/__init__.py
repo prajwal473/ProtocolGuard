@@ -1,0 +1,1 @@
+"""ProtocolGuard frontend package (Streamlit)."""
