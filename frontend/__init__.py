@@ -1,1 +1,1 @@
-"""ProtocolGuard frontend package (Streamlit)."""
+"""ProtocolGuard Streamlit frontend helpers and visualizations."""
